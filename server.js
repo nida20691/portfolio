@@ -34,7 +34,10 @@ import dotenv from "dotenv";
 dotenv.config()
 const app=express()
 app.use(express.json())
-app.
+app.get ('/home',(req,res)=>{
+    res.status(200).send('it is the api')
+})
+
 // to establiush the mongodb connection with express
 mongoose.connect(process.env.MONGO_URI)
 .then(()=>{
@@ -142,6 +145,7 @@ app.put('/:id',async(req,res)=>{
 //         res.status(400).json({ message: error.message });
 //     }
 // });
+
 app.listen(process.env.PORT,() => {
     console.log("server is running code",process.env.PORT)
-})
+});
