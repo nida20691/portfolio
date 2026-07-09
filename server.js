@@ -1,0 +1,147 @@
+// const express = require('express');
+// const app = express()
+
+// app.get('/', (req,res) => {
+//     // to show the response with  status code 
+//     res.status(200).send ('get api hit')
+// })
+
+// app.get('/admin', (req,res) => {
+//     // to show the response with  status code 
+//     res.status(200).send ('admin api')
+// })
+
+// app.get('/faculty', (req,res) => {
+//     // to show the response with  status code 
+//     res.status(200).send ('faculty api')
+// })
+    
+    
+//  app.listen(3000, () => {
+//     console.log('application running on port 3000')
+//  })
+// const express = require('express');
+// const mongose = require('mongoose');
+// const  app = express();
+// app.use(express.json())
+// to establish to mongoDB connect with
+//mongoose.cnnect("mongodb://chauhanshivani985_db_user:T2GvtvrkSrHLtViX@ac-zd6xa2z-shard-00-00.go1gm2e.mongodb.net:27017,ac-zd6xa2z-shard-00-01.go1gm2e.mongodb.net:27017,ac-zd6xa2z-shard-00-02.go1gm2e.mongodb.net:27017/?ssl=true&replicaSet=atlas-xdu1k2-shard-0&authSource=admin&appName=Cluster0/blogdb")
+
+import express  from "express";
+import mongoose from "mongoose";
+import dotenv from "dotenv";
+// to load dotenv confliguration
+dotenv.config()
+const app=express()
+app.use(express.json())
+app.
+// to establiush the mongodb connection with express
+mongoose.connect(process.env.MONGO_URI)
+.then(()=>{
+    console.log("mongo database connected")
+})
+.catch(
+
+err =>console.error("err is ",err.message)
+)
+// create blog schema with title description 
+const blogSchema = new mongoose.Schema({
+    title:{type:String ,required:true},
+    description:{type:String,required:true},
+    emailid:{type:String,required:true}
+
+});
+const Blog = mongoose.model("Blog",blogSchema);
+// create insert blog api
+app.post('/',async (req,res)=>{
+//to handl the error  using try-catch
+try{
+    const blog = await Blog.create(req.body)
+    res.status(201).json(blog)
+
+ } catch(error){
+
+res.status(400).json({message:error.message});
+}
+});
+//read the blogs from mongodb 
+app.get('/',async(req,res)=>{
+    const blogs =await Blog.find();
+    res.status(200).json(blogs)
+})
+// delete the blogs by ID
+app.delete('/:id',async (req,res)=>{
+    try{
+        const blog =await Blog.findByIdAndDelete(req.params.id)
+        res.status(200).json(blog);
+
+    }catch (error){
+        res.status(400).json({error:error.message})
+    }
+})
+// update blog by ID
+app.put('/:id',async(req,res)=>{
+    try {
+        const blog = await Blog.findByIdAndUpdate(
+           req.params.id,
+           req.body,
+           {new:true} 
+        );
+        res.status(201).json(blog)
+    } catch (error) {
+        console.log(error)
+        
+    }
+  
+})
+
+
+// const userSchema = new mongoose.Schema({
+//     username: {
+//         type: String,
+//         required: true
+//     },
+//     email: {
+//         type: String,
+//         required: true
+//     },
+//     password: {
+//         type: String,
+//         required: true
+//     }
+// });
+
+// const User = mongoose.model("User", userdataSchem);
+
+// app.get('/users', async (req, res) => {
+//     try {
+//         const users = await User.find();
+//         res.status(200).json(users);
+//     } catch (error) {
+//         res.status(500).json({ message: error.message });
+//     }
+// });
+// app.put('/users/:id', async (req, res) => {
+//     try {
+//         const user = await User.findByIdAndUpdate(
+//             req.params.id,
+//             req.body,
+//             { new: true }
+//         );
+
+//         res.status(200).json(user);
+//     } catch (error) {
+//         res.status(400).json({ message: error.message });
+//     }
+// });
+// app.delete('/users/:id', async (req, res) => {
+//     try {
+//         const user = await User.findByIdAndDelete(req.params.id);
+//         res.status(200).json(user);
+//     } catch (error) {
+//         res.status(400).json({ message: error.message });
+//     }
+// });
+app.listen(process.env.PORT,() => {
+    console.log("server is running code",process.env.PORT)
+})
